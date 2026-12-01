@@ -2,8 +2,23 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/qualite",
+      "destination": "https://angy-qualite-pro.vercel.app",
+      "permanent": true
+    },
+    {
+      "source": "/qualite.html",
+      "destination": "https://angy-qualite-pro.vercel.app",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "angy-company-site.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "angy-company-site.vercel.app"
+        }
+      ],
       "destination": "https://angycompany.com/:path*",
       "permanent": true
     }

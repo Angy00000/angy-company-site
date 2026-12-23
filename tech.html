@@ -2483,7 +2483,8 @@ function updateCartUI() {
 
   // Render items
   var list = document.getElementById("cart-items-list");
-  var empty = document.getElementById("cart-empty");
+  var empty = document.getElementById("cart-empty") || window.__cartEmpty;
+  window.__cartEmpty = empty;
   var totalRow = document.getElementById("cart-total-row");
   var formWrap = document.getElementById("livraison-form-wrap");
   var shopBtn = document.getElementById("cart-shop-btn");
@@ -3027,6 +3028,59 @@ body #accueil .av-dots{left:64%!important;right:0!important;}
   if(!('IntersectionObserver' in window))return;
   var io=new IntersectionObserver(function(es){es.forEach(function(e){var r=e.intersectionRect.height/window.innerHeight;vis[e.target.id]=e.isIntersecting?r:0;});maj();},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
   ids.forEach(function(i){var s=document.getElementById(i);if(s)io.observe(s);});
+})();
+</script>
+<!-- PROMO DÉCEMBRE -15 % (s'arrête seule le 31/12/2026 à 23 h 59, heure de Dakar) -->
+<style>
+.promo-bar{position:relative;z-index:1001;background:linear-gradient(90deg,#b5121b,#e8262f 50%,#b5121b);color:#fff;text-align:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.3px;padding:9px 14px;line-height:1.35}
+.promo-bar b{color:#f7c948}
+.promo-old{display:inline-block;margin-right:6px;color:#9aa3b2!important;-webkit-text-fill-color:#9aa3b2!important;background:none!important;text-decoration:line-through;font-weight:600;font-size:.82em}
+.promo-tag{position:absolute;top:10px;left:10px;z-index:3;background:linear-gradient(135deg,#e8262f,#b5121b);color:#fff;font-family:'Outfit',sans-serif;font-weight:800;font-size:.8rem;padding:5px 10px;border-radius:999px;box-shadow:0 6px 16px rgba(232,38,47,.45);border:1px solid rgba(247,201,72,.7)}
+.floating-promo-badge{background:linear-gradient(135deg,#b5121b,#e8262f)!important;color:#fff!important;border:1px solid rgba(247,201,72,.8)}
+@media(max-width:640px){.promo-bar{font-size:.78rem;padding:8px 10px}}
+</style>
+<script>
+(function(){
+  var TAUX=0.15, FIN=new Date("2026-12-31T23:59:59Z");
+  if(new Date()>FIN) return;
+  function num(t){var d=String(t).replace(/[^\d]/g,"");return d?parseInt(d,10):null;}
+  function promo(n){return Math.round(n*(1-TAUX)/500)*500;}
+  function fmt(n){return n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g," ");}
+  // Bandeau en haut de page
+  var bar=document.createElement("div");bar.className="promo-bar";
+  bar.innerHTML="🎄 Promo Noël &amp; fin d'année : <b>-15 %</b> sur tous les prix affichés, jusqu'au 31 décembre";
+  document.body.insertBefore(bar,document.body.firstChild);
+  // Badge flottant
+  var bd=document.createElement("a");bd.className="floating-promo-badge";bd.href="#iphones";
+  bd.innerHTML="<span class='floating-promo-fire'>🔥</span> PROMO DÉCEMBRE -15 %";document.body.appendChild(bd);
+  // Prix affichés : ancien prix barré + nouveau prix
+  function barrer(el){
+    var txtNode=null;
+    for(var i=0;i<el.childNodes.length;i++){var c=el.childNodes[i];if(c.nodeType===3&&/\d/.test(c.nodeValue)){txtNode=c;break;}}
+    if(!txtNode) return false;
+    var n=num(txtNode.nodeValue); if(!n) return false;
+    var unite=/FCFA/.test(txtNode.nodeValue)?" FCFA":" F";
+    var old=document.createElement("s");old.className="promo-old";old.textContent=fmt(n)+unite;
+    el.parentNode.insertBefore(old,el);
+    txtNode.nodeValue=txtNode.nodeValue.replace(/[\d\s\u202f\u00a0]+(?=\s*F)/,fmt(promo(n))+" ");
+    return true;
+  }
+  document.querySelectorAll(".pprix").forEach(barrer);
+  document.querySelectorAll(".acard-prix,.gcard-prix").forEach(barrer);
+  // Étiquette -15 % sur les cartes qui ont un prix
+  document.querySelectorAll(".icard,.acard,.gcard").forEach(function(c){
+    if(!c.querySelector(".promo-old")) return;
+    var img=c.querySelector(".icard-img,.acard-img,.gcard-img"); if(!img) return;
+    if(getComputedStyle(img).position==="static") img.style.position="relative";
+    var t=document.createElement("span");t.className="promo-tag";t.textContent="-15 %";img.appendChild(t);
+  });
+  // Prix utilisés par le choix de stockage, le panier et la commande WhatsApp
+  document.querySelectorAll(".ibtn[data-opts]").forEach(function(b){
+    try{var o=JSON.parse(b.getAttribute("data-opts"));
+      o.forEach(function(x){var n=num(x.p);if(n)x.p=fmt(promo(n));});
+      b.setAttribute("data-opts",JSON.stringify(o));}catch(e){}
+  });
+  document.querySelectorAll("[data-prix]").forEach(function(b){var n=num(b.getAttribute("data-prix"));if(n)b.setAttribute("data-prix",fmt(promo(n)));});
 })();
 </script>
 </body>
